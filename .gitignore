@@ -1,6 +1,37 @@
 # Ignore any directories and files that starts with a dot.
-**/.*/
 **/.*
+
+# Certificate files.
+**/*.cer
+**/*.crt
+**/*.csr
+**/*.key
+**/*.p12
+**/*.pem
+**/*.pfx
+**/*.ppk
+**/*.pub
+**/id_rsa
+**/private_key
+
+# Keys, Passwords, Tokens
+**/api_key
+**/AWS_ACCESS_KEY_ID
+**/AWS_SECRET_ACCESS_KEY
+**/GITHUB_TOKEN
+**/password
+**/secret
+
+# Archives
+**/*.7z
+**/*.zip
+**/*.tar.gz
+
+# PGP / GPG
+**/github*.pgp
+
+# Documents are not necessary to be committed.
+docs/
 
 # Directories
 Personal/
