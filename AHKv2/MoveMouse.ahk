@@ -24,16 +24,24 @@ ProcessSetPriority "High"
 ; Keeps a script permanently running until the user closes it or ExitApp is encountered.
 Persistent true
 
-; Ensures a consistent starting directory.
-SetWorkingDir A_ScriptDir
-
 
 appTitle := "MoveMouse"
 appDesc := "Prevents the computer from sleeping or idling by moving the mouse cursor to different positions at different speeds at different intervals.`n`n" .
     "Author: kakaiba-talaga`n" .
     "License: GPL-3.0-or-later`n" .
     "Repository: https://github.com/kakaiba-talaga/AutoHotkey-Scripts"
-appVersion := "v2.0.2-4"
+
+try
+{
+    ahVersion := FileGetVersion(A_ProgramFiles . "\Utilities\AutoHotkey\v2\AutoHotkey64.exe")
+}
+catch Error as e
+{
+    ahVersion := "2.0.10"
+}
+
+revisions := 7
+appVersion := "v" . ahVersion . "-" . revisions
 appTitleLong := appTitle . " " . appVersion
 
 ; Set the Tray Icon tooltip.
@@ -73,14 +81,18 @@ Loop
 
     MoveMouse()
 
-    if ((samePosCount * 1) >= median)
+    if (samePosCount >= median)
     {
         isUserTyping := UserIsTyping()
 
         if (isUserTyping)
             continue
 
-        SimulateKeypresses()
+        ; Re-arm the idle counter only when the keystroke was actually handled, so a
+        ; failed delivery retries on the next iteration instead of waiting out another
+        ; full idle threshold.
+        if (SimulateKeypresses())
+            samePosCount := 0
     }
 
     ; OutputDebug "------------------------------"
@@ -155,11 +167,11 @@ MoveMouse()
 ; The median between 2 numbers against a baseline (default: 180000 or 3 minutes).
 GetMedian(n1, n2, baseLine := 180000)
 {
-    ; The median between 7 and 36.
-    ;   3 minutes = 180,000 seconds
-    ;   180,000 / 25,000 = 7.2 = 7
+    ; The median between 12 and 36.
+    ;   3 minutes = 180,000 milliseconds
     ;   180,000 / 5,000 = 36
-    ;   ((36 - 7) + 1) / 2 = 15
+    ;   180,000 / 15,000 = 12
+    ;   ((36 - 12) + 1) / 2 = 13
 
     if (n1 > n2)
         return 0
@@ -171,7 +183,7 @@ GetMedian(n1, n2, baseLine := 180000)
     ; OutputDebug "Median: " . xMedian
     ; OutputDebug "---------------"
 
-    return xMedian * 1
+    return xMedian
 }
 
 ; Returns the mouse cursors current position (X and Y axes),
@@ -192,7 +204,8 @@ GetWinExe()
         processExe := WinGetProcessName("A")
         ; OutputDebug "Executable: " . processExe
     }
-    catch TargetError as e
+    ; catch TargetError as e
+    catch
     {
         return ""
     }
@@ -200,66 +213,33 @@ GetWinExe()
     return Trim(processExe)
 }
 
-; Simulate some keypresses.
+; Simulate a keypress.
 ; This **should** trick any timers like HubStaff that a key was pressed and won't report any idle time.
+; Returns true when the idle period was handled, false when the keystroke could not be delivered.
 SimulateKeypresses()
 {
-    ; Specify which key presses are applicable.
-    ; You can also specify specific key presses based on specific applications.
-
     ; Get the executable name of the currently focused application.
     winExe := GetWinExe()
 
-    ; Array of excluded applications.
-    excludedApps := ["Explorer.EXE", "Spotify.exe", "WindowsTerminal.exe", "wmplayer.exe", "vlc.exe"]
-
     ; If winExe has no value, most likely, Windows is locked.
-    if (winExe != "")
+    ; There is nothing to keep awake, so the idle period counts as handled.
+    if (winExe = "")
+        return true
+
+    try
     {
-        if (IsInVar(excludedApps, winExe) == 0)
-        {
-            Send "^{z}^{y}"
-            ; OutputDebug "Simulated Key: Ctrl+x, Ctrl+y"
-        }
-        else
-        {
-            Send "{Left}{Right}"
-            ; OutputDebug "Simulated Key: Left, Right"
-        }
-
-        ; Send "{Shift 2}""
-        ; OutputDebug "Simulated Key: Shift x 2"
-
-        ; Specific key presses based on specific applications.
-
-        ; if (winExe == "msedge.exe")
-        ; {
-        ;     Send "{Up}""
-        ;     Send "{Down}""
-        ; }
-        ; else if (winExe == "chrome.exe")
-        ; {
-        ;     Send "{Shift 2}""
-        ; }
-        ; else if (winExe != "firefox.exe"))
-        ; {
-        ;     Send "{Alt 2}""
-        ; }
+        ; F15 is one of the F13-F24 virtual keys, which exist in the Windows
+        ; keyboard layer but have no physical key and no default binding, so
+        ; the keystroke registers as input without affecting the focused window.
+        Send "{F15}"
     }
-}
+    catch Error as e
+    {
+        ; The keystroke could not be delivered. Signal a retry.
+        return false
+    }
 
-; Checks if [needle] is in the [haystack]. Returns the index location when found.
-; Otherwise, returns 0.
-IsInVar(haystack, needle)
-{
-    for index, value in haystack
-        if (value = needle)
-            return index
-
-    if !(IsObject(haystack))
-        throw Exception("Bad haystack!", -1, haystack)
-
-    return 0
+    return true
 }
 
 ; Checks if the user is currently typing something.
