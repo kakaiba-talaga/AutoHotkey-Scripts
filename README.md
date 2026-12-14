@@ -15,7 +15,7 @@ This is a compilation of reusable `AHK` scripts.
 
 - AutoHotkey is only available for **Windows**.
 - Developed and Tested using version `>= 1.1.33.09`, `< 2.0`.
-- All scripts that have a `v2` counterpart will only work in `>= 2.0`.
+- Every script under `AHKv2/` will only work in `>= 2.0`.
 
 [Go back to TOC](#autohotkey-scripts)
 
@@ -39,6 +39,13 @@ This is a compilation of reusable `AHK` scripts.
         return
     ```
 
+    The `v2` script uses the new hotkey syntax:
+
+    ```ahk
+    ; CTRL + ALT + 1 >>> Open Chrome using the Profile 1 profile.
+    ^!1::chrome_profile_launcher("Profile 1")
+    ```
+
     Take note that the `DetectHiddenWindows` is turned `On` so the script can detect the Chrome windows across different virtual desktops.
 
 - [Hotstring Helper](AHK/Hotstring-Helper.ahk)
@@ -57,7 +64,7 @@ This is a compilation of reusable `AHK` scripts.
 
     Some rules:
 
-    1. If Windows is locked, the mouse cursor will not be moved.
+    1. In the `v1` script, if Windows is locked, the mouse cursor will not be moved. The `v2` script does not check for a lock before moving the mouse cursor; it only skips the simulated key press while Windows is locked.
     2. If the user is typing, the mouse cursor will not be moved.
     3. If the mouse cursor position is not the same as the initial position, the mouse cursor will not be moved.
     4. After some time, this will simulate key presses to prevent idling on some timers. If the user is typing, the script will not simulate any key presses.
@@ -66,6 +73,17 @@ This is a compilation of reusable `AHK` scripts.
     This will run at high priority at [maximum performance](#maximum-performance).
 
     This was inspired by the `NoSleep` _(.Net)_ app by _Mike Langford_.
+
+- [Pulsar X2A eS](AHKv2/Pulsar-X2A-eS.ahk)
+
+    Custom side-button bindings for the Pulsar X2A eS mouse. This is only available as a `v2` script. It adds a tray menu with an _About_ item that lists the bindings.
+
+    | Button | Action | Result |
+    | :--- | :--- | :--- |
+    | `XButton1` (Back) | Scroll the wheel up or down | Scrolls horizontally (left or right) |
+    | `XButton1` (Back) | Press on its own | Still acts as Back |
+    | `XButton2` (Forward) | Scroll the wheel up or down | Zooms in or out (`CTRL` + wheel) |
+    | `XButton2` (Forward) | Press on its own | Resets the zoom (`CTRL + 0`) |
 
 ### Maximum Performance
 
@@ -77,7 +95,7 @@ SetBatchLines -1 ; Run the script at maximum speed.
 ListLines Off ; Omits subsequently-executed lines from the history.
 ```
 
-As of `AutoHotkey v2`, this is **not** needed anymore.
+As of `AutoHotkey v2`, `#NoEnv` and `SetBatchLines` were removed, so the `v2` scripts don't need them. `ListLines` still exists; for example, `AHKv2/MoveMouse.ahk` uses `ListLines false`.
 
 [Go back to TOC](#autohotkey-scripts)
 

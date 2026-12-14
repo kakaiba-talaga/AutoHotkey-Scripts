@@ -46,10 +46,10 @@ chrome_profile_launcher(profile := "Default")
             else
             {
                 ; Get the unique ID number of the Chrome window.
-                WinGet, chromeHwnd, ID, A
+                WinGet, profileHwnd, ID, A
 
                 ; Store the ID to be able to track it.
-                chromeProfiles[profile] := chromeHwnd
+                chromeProfiles[profile] := profileHwnd
             }
         }
     }
