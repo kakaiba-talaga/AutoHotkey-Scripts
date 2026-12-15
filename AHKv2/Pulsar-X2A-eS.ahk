@@ -37,7 +37,7 @@ trayMenu.Delete
 trayMenu.Add "About", AboutHandler
 
 ; Exit the application.
-A_TrayMenu.Add "Exit", ExitHandler
+trayMenu.Add "Exit", ExitHandler
 
 
 ; --------------------
